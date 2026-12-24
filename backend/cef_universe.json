@@ -1,0 +1,92 @@
+[
+  {
+    "ticker": "NAC",
+    "name": "Nuveen California Quality Municipal Income Fund",
+    "state": "CA",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "MUC",
+    "name": "BlackRock MuniHoldings California Quality Fund",
+    "state": "CA",
+    "manager": "BlackRock"
+  },
+  {
+    "ticker": "MYN",
+    "name": "BlackRock MuniYield New York Quality Fund",
+    "state": "NY",
+    "manager": "BlackRock"
+  },
+  {
+    "ticker": "NRK",
+    "name": "Nuveen New York AMT-Free Quality Municipal Income Fund",
+    "state": "NY",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "NKX",
+    "name": "Nuveen California AMT-Free Quality Municipal Income Fund",
+    "state": "CA",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "MUJ",
+    "name": "BlackRock MuniHoldings New Jersey Quality Fund",
+    "state": "NJ",
+    "manager": "BlackRock"
+  },
+  {
+    "ticker": "VCV",
+    "name": "Invesco California Value Municipal Income Trust",
+    "state": "CA",
+    "manager": "Invesco"
+  },
+  {
+    "ticker": "PCQ",
+    "name": "PIMCO California Municipal Income Fund",
+    "state": "CA",
+    "manager": "PIMCO"
+  },
+  {
+    "ticker": "NCA",
+    "name": "Nuveen California Municipal Value Fund",
+    "state": "CA",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "NPV",
+    "name": "Nuveen Virginia Quality Municipal Income Fund",
+    "state": "VA",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "PNI",
+    "name": "PIMCO New York Municipal Income Fund II",
+    "state": "NY",
+    "manager": "PIMCO"
+  },
+  {
+    "ticker": "VTN",
+    "name": "Invesco Trust for Investment Grade New York Municipals",
+    "state": "NY",
+    "manager": "Invesco"
+  },
+  {
+    "ticker": "NNY",
+    "name": "Nuveen New York Municipal Value Fund",
+    "state": "NY",
+    "manager": "Nuveen"
+  },
+  {
+    "ticker": "MPA",
+    "name": "BlackRock MuniYield Pennsylvania Quality Fund",
+    "state": "PA",
+    "manager": "BlackRock"
+  },
+  {
+    "ticker": "NMT",
+    "name": "Nuveen Massachusetts Quality Municipal Income Fund",
+    "state": "MA",
+    "manager": "Nuveen"
+  }
+]

@@ -1,0 +1,3 @@
+# MCP server deps only — runs locally, NOT on Railway (keep out of backend/requirements.txt)
+mcp>=1.2
+httpx>=0.27
