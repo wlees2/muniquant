@@ -618,6 +618,29 @@ async def acknowledge_alert(
     return result.scalar_one()
 
 
+class AcknowledgeIn(BaseModel):
+    ids: list[int]
+
+
+@router.post("/alerts/acknowledge")
+async def acknowledge_alerts(
+    body: AcknowledgeIn,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    """Mark several alerts as reviewed.
+
+    Takes ids so an alert that fires after the page loaded is not cleared unseen.
+    """
+    result = await db.execute(
+        update(Alert)
+        .where(Alert.id.in_(body.ids), Alert.acknowledged == False)  # noqa: E712
+        .values(acknowledged=True)
+    )
+    await db.commit()
+    return {"acknowledged": result.rowcount}
+
+
 @router.post("/run")
 async def run_daily_job(_: User = Depends(require_admin)):
     """Dispatch the GitHub Actions data push.

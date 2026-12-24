@@ -167,6 +167,7 @@ export default function Dashboard() {
   // Tell the AI drawer where we are, so "why is this one rich?" resolves
   usePageContext('dashboard', activeTicker)
   const [runError, setRunError] = useState(null)
+  const [ackError, setAckError] = useState(false)
   const navigate = useNavigate()
   const { isAdmin } = useAuth()
 
@@ -203,14 +204,34 @@ export default function Dashboard() {
   }
 
   async function loadAlerts() {
-    const res = await apiFetch('/api/v1/signals/alerts?limit=20')
-    if (!res) return
-    setAlerts(await res.json())
+    // Every open alert first, then recent acknowledged ones for context
+    const [openRes, recentRes] = await Promise.all([
+      apiFetch('/api/v1/signals/alerts?unacknowledged_only=true&limit=200'),
+      apiFetch('/api/v1/signals/alerts?limit=20'),
+    ])
+    if (!openRes?.ok || !recentRes?.ok) return
+    const open = await openRes.json()
+    const recent = await recentRes.json()
+    setAlerts([...open, ...recent.filter(a => a.acknowledged)])
   }
 
-  async function ackAlert(id) {
-    await fetch(`/api/v1/signals/alerts/${id}/acknowledge`, { method: 'POST' })
+  async function ackAlerts(ids) {
+    setAckError(false)
+    const res = await apiFetch('/api/v1/signals/alerts/acknowledge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids }),
+    }).catch(() => null)
+    if (!res?.ok) { setAckError(true); return }
     await loadAlerts()
+    // The fund cards show open-alert counts and a red border
+    const ov = await apiFetch('/api/v1/signals/overview')
+    if (ov?.ok) setOverview(await ov.json())
+  }
+
+  function ackAll() {
+    const ids = alerts.filter(a => !a.acknowledged).map(a => a.id)
+    if (window.confirm(`Mark ${ids.length} open alert${ids.length === 1 ? '' : 's'} as reviewed? This can't be undone.`)) ackAlerts(ids)
   }
 
   async function refreshOverview() {
@@ -402,6 +423,10 @@ export default function Dashboard() {
             <span style={{ fontSize: 11, color: '#8b949e' }}>
               {unacked > 0 ? `${unacked} unacknowledged` : 'All clear'}
             </span>
+            {ackError && <span style={{ fontSize: 11, color: '#f85149' }}>Could not acknowledge. Try again.</span>}
+            {isAdmin && unacked > 0 && (
+              <button onClick={ackAll} style={{ ...ackBtn, padding: '5px 14px', fontSize: 12 }}>Acknowledge all</button>
+            )}
             {isAdmin && (
               <button
                 onClick={triggerRun}
@@ -462,7 +487,7 @@ export default function Dashboard() {
                   <td style={alertTd}>
                     {a.acknowledged
                       ? <span style={{ color: '#8b949e' }}>✓</span>
-                      : isAdmin && <button onClick={() => ackAlert(a.id)} style={ackBtn}>Ack</button>}
+                      : isAdmin && <button onClick={() => ackAlerts([a.id])} style={ackBtn}>Acknowledge</button>}
                   </td>
                 </tr>
               ))}
@@ -493,4 +518,4 @@ const panelTitle = { fontSize: 11, fontWeight: 600, color: '#8b949e', textTransf
 const emptyMsg = { textAlign: 'center', padding: 36, color: '#8b949e', fontSize: 12, lineHeight: 1.6 }
 const alertTh = { textAlign: 'left', padding: '6px 12px', borderBottom: '1px solid #21262d', color: '#8b949e', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }
 const alertTd = { padding: '10px 12px', borderBottom: '1px solid #21262d', verticalAlign: 'top' }
-const ackBtn = { background: 'none', border: '1px solid #30363d', color: '#8b949e', padding: '3px 8px', borderRadius: 4, cursor: 'pointer', fontSize: 11, fontFamily: 'inherit', whiteSpace: 'nowrap' }
+const ackBtn = { background: 'rgba(88,166,255,0.12)', border: '1px solid #58a6ff', color: '#58a6ff', fontWeight: 600, padding: '5px 10px', borderRadius: 6, cursor: 'pointer', fontSize: 11, fontFamily: 'inherit', whiteSpace: 'nowrap' }

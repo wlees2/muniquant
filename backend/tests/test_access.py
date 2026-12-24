@@ -72,6 +72,23 @@ def test_admin_can_acknowledge(db):
     assert acknowledged(db) is True
 
 
+def test_acknowledging_several_leaves_unlisted_alerts_open(db):
+    async def add_two():
+        async with db() as session:
+            session.add_all([
+                Alert(ticker=t, state="CA", alert_type="discount_wide", description="Test")
+                for t in ("MUC", "PCQ")
+            ])
+            await session.commit()
+
+    asyncio.run(add_two())
+    url = "/api/v1/signals/alerts/acknowledge"
+    assert client("viewer").post(url, json={"ids": [1, 2]}).status_code == 403
+    assert client("admin").post(url, json={"ids": [1, 2]}).json() == {"acknowledged": 2}
+    still_open = client("admin").get("/api/v1/signals/alerts?unacknowledged_only=true").json()
+    assert [a["ticker"] for a in still_open] == ["PCQ"]
+
+
 def test_every_other_write_is_admin_only(db):
     viewer, checked = client("viewer"), 0
     for route in app.routes:
