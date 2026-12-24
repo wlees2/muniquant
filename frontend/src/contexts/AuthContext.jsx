@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, isAdmin: user?.is_admin ?? false, isLoading, refresh, logout }}>
+    <AuthContext.Provider value={{ user, isAdmin: user?.is_admin ?? false, isDemo: user?.is_demo ?? false, isLoading, refresh, logout }}>
       {children}
     </AuthContext.Provider>
   )

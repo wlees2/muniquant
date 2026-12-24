@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext.jsx'
 
@@ -11,6 +11,22 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
   const { refresh } = useAuth()
+  const [demoOffered, setDemoOffered] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/v1/auth/options')
+      .then(r => r.ok ? r.json() : {})
+      .then(options => setDemoOffered(options.demo === true))
+      .catch(() => {})
+  }, [])
+
+  async function viewDemo() {
+    setError('')
+    const res = await fetch('/api/v1/auth/demo', { method: 'POST' }).catch(() => null)
+    if (!res?.ok) return setError('The demo is not available right now')
+    await refresh()
+    navigate('/')
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -95,9 +111,24 @@ export default function Login() {
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
+
+        {demoOffered && (
+          <>
+            <button type="button" onClick={viewDemo} style={demoBtn}>View Demo</button>
+            <div style={{ fontSize: 11, color: '#8b949e', textAlign: 'center', marginTop: 8 }}>
+              Live data, read-only, no account needed
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
+}
+
+const demoBtn = {
+  width: '100%', padding: 10, marginTop: 12, background: 'none',
+  border: '1px solid #58a6ff', borderRadius: 6, color: '#58a6ff',
+  fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', letterSpacing: '0.04em',
 }
 
 const labelStyle = {

@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_expire_days: int = 7
 
+    # Shows "View demo" on the sign-in page: read-only, no password, no AI chat.
+    # Turning it off also ends demo sessions that are already open.
+    demo_enabled: bool = False
+
     # GitHub fine-grained PAT with Actions read/write on the repo below.
     # CEFConnect blocks Railway's IP, so the "Run Now" button dispatches the
     # GitHub Actions data push instead of fetching in-process.

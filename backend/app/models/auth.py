@@ -9,6 +9,9 @@ from app.database import Base
 class User(Base):
     __tablename__ = "users"
 
+    # True only on the in-memory visitor behind "View demo", which has no row here.
+    is_demo = False
+
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
     hashed_password: Mapped[str] = mapped_column(String(128), nullable=False)

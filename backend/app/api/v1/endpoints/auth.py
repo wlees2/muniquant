@@ -9,7 +9,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import create_token, require_admin, require_auth, verify_password
+from app.core.security import create_demo_token, create_token, require_admin, require_auth, verify_password
 from app.database import get_db
 from app.models.auth import LoginEvent, User
 
@@ -122,6 +122,30 @@ async def login(
     return {"message": "OK"}
 
 
+@router.get("/options")
+async def sign_in_options():
+    """What the sign-in page should offer. Public."""
+    from app.config import settings
+    return {"demo": settings.demo_enabled}
+
+
+@router.post("/demo")
+async def start_demo(response: Response):
+    """Read-only visit without an account. Public, so it touches no data."""
+    from app.config import settings
+    if not settings.demo_enabled:
+        raise HTTPException(status_code=404, detail="The demo is not available")
+    response.set_cookie(
+        key="ff_token",
+        value=create_demo_token(),
+        httponly=True,
+        samesite="lax",
+        secure=(settings.app_env == "production"),
+        max_age=86400,
+    )
+    return {"message": "OK"}
+
+
 @router.post("/logout")
 async def logout(response: Response):
     response.delete_cookie("ff_token", samesite="lax")
@@ -130,7 +154,7 @@ async def logout(response: Response):
 
 @router.get("/me")
 async def me(current_user: User = Depends(require_auth)):
-    return {"username": current_user.username, "is_admin": current_user.is_admin}
+    return {"username": current_user.username, "is_admin": current_user.is_admin, "is_demo": current_user.is_demo}
 
 
 @router.get("/logins")

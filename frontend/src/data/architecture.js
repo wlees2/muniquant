@@ -218,7 +218,7 @@ export const nodes = [
       label: 'Auth Layer',
       subtitle: 'JWT + bcrypt',
       detail: {
-        what: 'Login issues a JWT stored as an httpOnly cookie (7-day expiry). Passwords are hashed with bcrypt. An admin role controls access to write endpoints and user management. Auth state is shared across the SPA via React Context.',
+        what: 'Login issues a JWT stored as an httpOnly cookie (7-day expiry). Passwords are hashed with bcrypt. An admin role controls access to write endpoints and user management. When DEMO_ENABLED is set, the sign-in page also offers a read-only demo session that needs no account and cannot use the AI Analyst. Auth state is shared across the SPA via React Context.',
         why: 'httpOnly cookies are not accessible to JavaScript, preventing XSS token theft. bcrypt is the industry standard for password hashing — it is intentionally slow to resist brute-force attacks.',
         tradeoff: 'Single-factor auth is sufficient for an internal tool. If the dashboard becomes externally facing, adding MFA would be the next step.',
       },

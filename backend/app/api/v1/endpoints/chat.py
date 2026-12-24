@@ -1,6 +1,6 @@
 """AI chat endpoint: Claude with tool use over the platform's signal data.
 
-POST /api/v1/chat — auth-gated (router-level require_auth), streams NDJSON:
+POST /api/v1/chat — auth-gated (demo visitors excluded), streams NDJSON:
   {"type":"text","delta":...}     assistant text token(s)
   {"type":"tool","name","label"}  a data lookup started (UI breadcrumb)
   {"type":"status","text"}        "Thinking…" or a progress note between lookups
@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from app.ai.prompt import SYSTEM_PROMPT
 from app.ai.tools import TOOL_LABELS, TOOLS, ToolContext, execute_tool
 from app.config import settings
-from app.core.security import require_auth
+from app.core.security import require_account
 from app.database import AsyncSessionLocal
 from app.models.auth import User
 
@@ -256,7 +256,7 @@ async def _stream_chat(body: ChatRequest):
 
 
 @router.post("")
-async def chat(body: ChatRequest, user: User = Depends(require_auth)):
+async def chat(body: ChatRequest, user: User = Depends(require_account)):
     if not settings.anthropic_api_key:
         raise HTTPException(503, "AI chat is not configured.")
     if body.messages[-1].role != "user":

@@ -5,7 +5,7 @@ import ChatDrawer from './ChatDrawer.jsx'
 const mono = "'SF Mono','Fira Code','Cascadia Code',ui-monospace,monospace"
 
 export default function Layout({ children }) {
-  const { isAdmin, logout } = useAuth()
+  const { isAdmin, isDemo, logout } = useAuth()
 
   return (
     <div style={{ fontFamily: mono, background: '#0d1117', color: '#e6edf3', minHeight: '100vh' }}>
@@ -27,14 +27,19 @@ export default function Layout({ children }) {
           <Link to="/fund-flow" style={navLink}>Trading Flow</Link>
           <Link to="/returns" style={navLink}>Returns</Link>
           <Link to="/distribution" style={navLink}>Distribution</Link>
-          <Link to="/chat" style={{ ...navLink, color: '#58a6ff', borderColor: '#1f4a6e' }}>AI Analyst</Link>
+          {!isDemo && <Link to="/chat" style={{ ...navLink, color: '#58a6ff', borderColor: '#1f4a6e' }}>AI Analyst</Link>}
           <Link to="/architecture" style={navLink}>Architecture</Link>
           {isAdmin && <Link to="/admin" style={navLink}>Admin</Link>}
-          <button style={signOutBtn} onClick={logout}>Sign Out</button>
+          <button style={signOutBtn} onClick={logout}>{isDemo ? 'Exit Demo' : 'Sign Out'}</button>
         </div>
       </header>
+      {isDemo && (
+        <div style={{ padding: '8px 24px', background: '#1c2333', borderBottom: '1px solid #21262d', fontSize: 12, color: '#8b949e' }}>
+          Read-only demo with live data. The AI Analyst needs a login.
+        </div>
+      )}
       {children}
-      <ChatDrawer />
+      {!isDemo && <ChatDrawer />}
     </div>
   )
 }

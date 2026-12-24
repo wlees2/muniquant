@@ -4,7 +4,7 @@ A live monitor for 15 municipal closed-end funds. These funds trade on an exchan
 can drift away from the value of the bonds they hold (NAV). MuniQuant tracks that gap, estimates
 what it should be, and flags the funds that look out of line.
 
-Live at [app.muni-quant.com](https://app.muni-quant.com) (login required, demo on request).
+Live at [app.muni-quant.com](https://app.muni-quant.com) (choose **View Demo**, no account needed).
 
 ![Dashboard](docs/dashboard.png)
 
@@ -47,7 +47,8 @@ flowchart LR
   [`residual.py`](backend/app/ml/residual.py).
 - **A model or FRED failure never blocks ingestion.** Each step after the data is saved is isolated.
 - **The AI can only read.** It has no tool that writes, so a prompt injection can't change data.
-- **Viewers can only read too.** Every write except login, logout and chat needs an admin.
+- **Viewers can only read too.** Every write except login, logout and chat needs an admin,
+  and demo visitors can't chat either.
   [`test_access.py`](backend/tests/test_access.py) checks every route.
 
 ## Where to look
@@ -98,6 +99,7 @@ alerts are filled in by the scheduled jobs in production.
 | `CHAT_MODEL`, `SENTIMENT_MODEL` | Optional model overrides (defaults in `backend/app/config.py`) |
 | `FRED_API_KEY` | Treasury yield for the fair-value model |
 | `GITHUB_DISPATCH_TOKEN` | Lets admins start a data refresh, and sends new-login alerts |
+| `DEMO_ENABLED` | Set to `true` to offer a read-only demo on the sign-in page, without AI chat |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Creates the first admin if there are no users |
 
 In the private repo, Railway deploys every push to `main` and a smoke test then checks the live site.

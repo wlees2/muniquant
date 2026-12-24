@@ -23,12 +23,16 @@ def create_token(username: str) -> str:
     return jwt.encode({"sub": username, "exp": expire}, settings.jwt_secret_key, algorithm="HS256")
 
 
-def decode_token(token: str) -> str | None:
+def create_demo_token() -> str:
+    expire = datetime.now(timezone.utc) + timedelta(days=1)
+    return jwt.encode({"demo": True, "exp": expire}, settings.jwt_secret_key, algorithm="HS256")
+
+
+def decode_token(token: str) -> dict:
     try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=["HS256"])
-        return payload.get("sub")
+        return jwt.decode(token, settings.jwt_secret_key, algorithms=["HS256"])
     except JWTError:
-        return None
+        return {}
 
 
 async def require_auth(request: Request, db: AsyncSession = Depends(get_db)):
@@ -38,7 +42,13 @@ async def require_auth(request: Request, db: AsyncSession = Depends(get_db)):
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated")
 
-    username = decode_token(token)
+    payload = decode_token(token)
+    if payload.get("demo") and settings.demo_enabled:
+        visitor = User(username="demo", is_active=True, is_admin=False)
+        visitor.is_demo = True
+        return visitor
+
+    username = payload.get("sub")
     if not username:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
 
@@ -49,6 +59,13 @@ async def require_auth(request: Request, db: AsyncSession = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 
+    return user
+
+
+async def require_account(user=Depends(require_auth)):
+    """A real login, not a demo visitor."""
+    if user.is_demo:
+        raise HTTPException(status_code=403, detail="Not available in the demo")
     return user
 
 

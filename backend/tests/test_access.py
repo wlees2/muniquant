@@ -10,13 +10,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app import database
 from app.api.v1.endpoints import auth
 from app.config import settings
-from app.core.security import create_token, hash_password
+from app.core.security import create_demo_token, create_token, hash_password
 from app.main import app
 from app.models.auth import User
 from app.models.signals import Alert
 
 # Writes a viewer is allowed to make.
-VIEWER_WRITES = {"/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/chat"}
+VIEWER_WRITES = {"/api/v1/auth/login", "/api/v1/auth/demo", "/api/v1/auth/logout", "/api/v1/chat"}
 
 
 @pytest.fixture
@@ -86,6 +86,30 @@ def test_every_other_write_is_admin_only(db):
 
 def test_reads_need_a_login(db):
     assert client().get("/api/v1/signals/alerts").status_code == 401
+
+
+def test_demo_visitor_can_read_but_not_write_or_chat(db, monkeypatch):
+    monkeypatch.setattr(settings, "demo_enabled", True)
+    monkeypatch.setattr(settings, "anthropic_api_key", "test-key")
+    visitor = client()
+    assert visitor.post("/api/v1/auth/demo").status_code == 200
+    assert visitor.get("/api/v1/auth/me").json() == {
+        "username": "demo", "is_admin": False, "is_demo": True,
+    }
+    assert len(visitor.get("/api/v1/signals/alerts").json()) == 1
+    question = {"messages": [{"role": "user", "content": "hi"}]}
+    assert visitor.post("/api/v1/chat", json=question).status_code == 403
+    assert visitor.post("/api/v1/signals/alerts/1/acknowledge").status_code == 403
+    assert visitor.get("/api/v1/admin/users").status_code == 403
+    assert visitor.get("/api/v1/auth/logins").status_code == 403
+
+
+def test_demo_is_off_by_default_and_turning_it_off_ends_sessions(db, monkeypatch):
+    monkeypatch.setattr(settings, "demo_enabled", False)
+    assert client().get("/api/v1/auth/options").json() == {"demo": False}
+    assert client().post("/api/v1/auth/demo").status_code == 404
+    old_session = TestClient(app, cookies={"ff_token": create_demo_token()})
+    assert old_session.get("/api/v1/signals/alerts").status_code == 401
 
 
 def test_repeated_failed_logins_are_blocked_per_ip(db, monkeypatch):
